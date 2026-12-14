@@ -1,0 +1,5 @@
+.env*
+*.onnx
+*.zip
+__pycache__/
+.venv/
