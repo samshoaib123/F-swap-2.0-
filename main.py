@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 import logging
 import os
 import re
@@ -100,8 +101,9 @@ async def startup(app):
         if not re.fullmatch(r"https://[a-zA-Z0-9.-]+", base):
             raise RuntimeError("Invalid HTTPS host")
         secret = os.environ["TELEGRAM_WEBHOOK_SECRET"]
-        if not re.fullmatch(r"[a-zA-Z0-9_-]{16,256}", secret):
+        if len(secret) < 16:
             raise RuntimeError("Invalid webhook secret")
+        secret = hashlib.sha256(secret.encode()).hexdigest()
         app["bot"], app["secret"] = bot, secret
         await bot.set_webhook(base + "/telegram", secret_token=secret, allowed_updates=["message"], max_connections=1)
         task = asyncio.create_task(worker(bot))
